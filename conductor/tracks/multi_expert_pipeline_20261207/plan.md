@@ -27,9 +27,9 @@
     - [x] Write failing unit tests (`tests/test_worker_d.py`) confirming fold-isolated sibling pair training, selective gating ONLY on uncertain top-2 sibling predictions, and pairwise output formatting
     - [x] Implement `src/kaggle_attribution/workers/worker_d.py`
 
-- [ ] Task: Parallel Level-1 Orchestrator & Level-2 Metadata/Context-Aware Meta-Learner
-    - [ ] Write failing unit tests (`tests/test_orchestrator_and_meta.py`) for concurrent Level-1 execution, GPU semaphore serialization, metadata injection (word count, punctuation density, JS divergence, entropy), gated/XGBoost Level-2 OOF stacking, and balanced-accuracy threshold optimization
-    - [ ] Implement `src/kaggle_attribution/orchestrator.py`, `src/kaggle_attribution/meta/features.py`, `src/kaggle_attribution/meta/synthesizer.py`, and `src/kaggle_attribution/meta/threshold_optimizer.py`
+- [x] Task: Parallel Level-1 Orchestrator & Level-2 Metadata/Context-Aware Meta-Learner (8ab8719)
+    - [x] Write failing unit tests (`tests/test_orchestrator_and_meta.py`) for concurrent Level-1 execution, GPU semaphore serialization, metadata injection (word count, punctuation density, JS divergence, entropy), gated/XGBoost Level-2 OOF stacking, and balanced-accuracy threshold optimization
+    - [x] Implement `src/kaggle_attribution/orchestrator.py`, `src/kaggle_attribution/meta/features.py`, `src/kaggle_attribution/meta/synthesizer.py`, and `src/kaggle_attribution/meta/threshold_optimizer.py`
 
 - [ ] Task: End-to-End Pipeline, Synthetic Benchmark, CLI & Kaggle Runner
     - [ ] Write failing integration tests (`tests/test_pipeline_e2e.py`) for synthetic multi-class/code/sibling dataset generation, full `fit_cv` -> `predict` -> `submission.csv` export, cache reuse, and CLI execution
