@@ -2,10 +2,10 @@
 
 ## Phase 1: End-to-End Multi-Expert Pipeline (MVP)
 
-- [ ] Task: Project Scaffold, Config & Core Data Contracts
-    - [ ] Create package scaffold (`pyproject.toml`, `.flake8`, `requirements.txt`, `requirements-dev.txt`, `configs/default_pipeline.yaml`, `src/kaggle_attribution/__init__.py`)
-    - [ ] Write failing unit tests (`tests/test_config_and_contracts.py`) for config loading/validation, probability/entropy math, and `balanced_accuracy_score`
-    - [ ] Implement `src/kaggle_attribution/config.py` and `src/kaggle_attribution/contracts.py` to pass tests and lint checks
+- [x] Task: Project Scaffold, Config & Core Data Contracts (368daf3)
+    - [x] Create package scaffold (`pyproject.toml`, `.flake8`, `requirements.txt`, `requirements-dev.txt`, `configs/default_pipeline.yaml`, `src/kaggle_attribution/__init__.py`)
+    - [x] Write failing unit tests (`tests/test_config_and_contracts.py`) for config loading/validation, probability/entropy math, and `balanced_accuracy_score`
+    - [x] Implement `src/kaggle_attribution/config.py` and `src/kaggle_attribution/contracts.py` to pass tests and lint checks
 
 - [ ] Task: Strict OOF Alignment Engine, Feature Cache & Runtime Budget Manager
     - [ ] Write failing unit tests (`tests/test_oof_and_budget.py`) for deterministic stratified/grouped fold splits, OOF alignment verification, leakage rejection, disk feature caching, and 9-hour runtime budget tracking
