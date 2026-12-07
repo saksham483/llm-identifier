@@ -1,0 +1,1 @@
+Task: Worker A — Delexicalized Structural & Formatting Parser. Implemented BaseExpertWorker, shared MultinomialLogisticClassifier, Delexicalizer, and DelexicalizedParserWorker (96% total coverage, flake8 clean).
