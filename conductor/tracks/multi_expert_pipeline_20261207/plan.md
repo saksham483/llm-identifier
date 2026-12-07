@@ -1,6 +1,6 @@
 # Implementation Plan: Two-Level Multi-Expert Text Attribution & Classification Pipeline
 
-## Phase 1: End-to-End Multi-Expert Pipeline (MVP)
+## Phase 1: End-to-End Multi-Expert Pipeline (MVP) [checkpoint: e21fde2]
 
 - [x] Task: Project Scaffold, Config & Core Data Contracts (368daf3)
     - [x] Create package scaffold (`pyproject.toml`, `.flake8`, `requirements.txt`, `requirements-dev.txt`, `configs/default_pipeline.yaml`, `src/kaggle_attribution/__init__.py`)
@@ -35,4 +35,4 @@
     - [x] Write failing integration tests (`tests/test_pipeline_e2e.py`) for synthetic multi-class/code/sibling dataset generation, full `fit_cv` -> `predict` -> `submission.csv` export, cache reuse, and CLI execution
     - [x] Implement `src/kaggle_attribution/pipeline.py`, `scripts/run_kaggle_pipeline.py`, and `notebooks/kaggle_submission_template.py`
 
-- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) (e21fde2)
