@@ -15,9 +15,9 @@
     - [x] Write failing unit tests (`tests/test_worker_a.py`) verifying vocabulary stripping, POS/shape skeletonization, char n-grams, markdown/code quirk extraction, and fold-safe classifier training/prediction
     - [x] Implement `src/kaggle_attribution/workers/base.py` and `src/kaggle_attribution/workers/worker_a.py`
 
-- [ ] Task: Worker B — Multi-Proxy Token Log-Likelihood / Surprisal Scorer
-    - [ ] Write failing unit tests (`tests/test_worker_b.py`) for surprisal/burstiness/rank feature computation, Markov n-gram backend, mocked OpenAI-compatible HTTP logprobs backend, optional HF CausalLM backend contract, and calibrated fold prediction
-    - [ ] Implement `src/kaggle_attribution/workers/worker_b.py`
+- [x] Task: Worker B — Multi-Proxy Token Log-Likelihood / Surprisal Scorer (cc1764b)
+    - [x] Write failing unit tests (`tests/test_worker_b.py`) for surprisal/burstiness/rank feature computation, Markov n-gram backend, mocked OpenAI-compatible HTTP logprobs backend, optional HF CausalLM backend contract, and calibrated fold prediction
+    - [x] Implement `src/kaggle_attribution/workers/worker_b.py`
 
 - [ ] Task: Worker C — Contrastive Discourse & Tone Transformer
     - [ ] Write failing unit tests (`tests/test_worker_c.py`) for discourse/accommodating-tone feature extraction, contrastive prototype + logistic CPU backend, and Kaggle `DeBERTaLoraBackend` trainer/predictor contract
