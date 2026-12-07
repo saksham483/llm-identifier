@@ -1,0 +1,88 @@
+seed: 42
+n_folds: 5
+class_names:
+  - human
+  - gpt_family
+  - claude_family
+  - gemini_4
+  - gemini_3_8_flash
+
+sibling_pairs:
+  - label_a: gemini_4
+    label_b: gemini_3_8_flash
+    margin_threshold: 0.22
+    entropy_threshold: 0.65
+
+id_column: id
+text_column: text
+label_column: label
+group_column: null
+cache_dir: .cache/multi_expert
+output_dir: artifacts/run
+
+runtime_budget:
+  max_runtime_seconds: 32400
+  level1_share: 0.78
+  worker_d_share: 0.12
+  level2_share: 0.10
+  level1_thinking_budget: low
+  level2_thinking_budget: xhigh
+  max_parallel_workers: 3
+  gpu_concurrency_limit: 1
+
+worker_a:
+  enabled: true
+  max_char_ngram: 5
+  min_char_ngram: 3
+  hash_dim: 512
+  l2_reg: 1.0
+
+worker_b:
+  enabled: true
+  backend: ngram
+  proxy_models:
+    - name: open_proxy_small
+      model_id: Qwen/Qwen2.5-0.5B
+      api_url: null
+      api_key_env: PROXY_API_KEY
+    - name: open_proxy_alt
+      model_id: google/gemma-2-2b
+      api_url: null
+      api_key_env: PROXY_API_KEY
+  max_length: 512
+  batch_size: 8
+  timeout_seconds: 15.0
+  l2_reg: 1.0
+
+worker_c:
+  enabled: true
+  backend: discourse
+  model_name: microsoft/deberta-v3-small
+  use_lora: true
+  lora_r: 8
+  lora_alpha: 16
+  max_length: 512
+  batch_size: 16
+  epochs: 2
+  learning_rate: 0.0002
+  contrastive_weight: 0.25
+  l2_reg: 1.0
+
+worker_d:
+  enabled: true
+  backend: linear_contrast
+  l2_reg: 0.5
+  min_pair_samples: 10
+  fallback_margin_threshold: 0.22
+
+meta:
+  backend: auto
+  n_estimators: 200
+  max_depth: 3
+  learning_rate: 0.05
+  subsample: 0.85
+  colsample_bytree: 0.85
+  l2_reg: 1.0
+  optimize_thresholds_oof: true
+  short_code_word_threshold: 80
+  high_entropy_threshold: 0.85

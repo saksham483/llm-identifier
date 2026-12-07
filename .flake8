@@ -1,0 +1,15 @@
+[flake8]
+max-line-length = 80
+docstring-convention = google
+inline-quotes = double
+import-order-style = google
+application-import-names = kaggle_attribution
+max-complexity = 12
+exclude =
+    .git,
+    __pycache__,
+    .pytest_cache,
+    build,
+    dist
+per-file-ignores =
+    tests/*:D100,D101,D102,D103,D104
