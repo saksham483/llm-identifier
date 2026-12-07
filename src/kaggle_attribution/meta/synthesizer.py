@@ -43,14 +43,14 @@ class ContextRoutedMetaLearner:
         self._ctx_scale: Optional[np.ndarray] = None
         self._gate_w: Optional[np.ndarray] = None
         self._gate_b: Optional[np.ndarray] = None
+        self._worker_scales: Optional[np.ndarray] = None
         self._wd_scale: float = 1.0
         self._residual = MultinomialLogisticClassifier(
             num_classes=num_classes, l2_reg=l2_reg
         )
 
     def _compute_log_expert(self, mat: MetaFeatureMatrix) -> np.ndarray:
-        probs = np.clip(mat.worker_probs_stack, 1e-6, 1.0)
-        return np.log(probs)
+        return log_softmax(mat.worker_logits_stack)
 
     def fit(
         self,
@@ -58,7 +58,7 @@ class ContextRoutedMetaLearner:
         labels: np.ndarray,
         sample_weight: Optional[np.ndarray] = None,
     ) -> "ContextRoutedMetaLearner":
-        """Fit context gating weights and residual meta-classifier."""
+        """Fit context gating weights, worker scales, and residual head."""
         y = np.asarray(labels, dtype=np.int64)
         n_rows, n_workers, _ = mat.worker_probs_stack.shape
         ctx = mat.context_features
@@ -79,57 +79,69 @@ class ContextRoutedMetaLearner:
         d_ctx = ctx_norm.shape[1]
         y_onehot = np.zeros((n_rows, self.num_classes), dtype=np.float64)
         y_onehot[np.arange(n_rows), y] = 1.0
+        reg_scale = self.l2_reg / max(float(n_rows), 1.0)
 
         def obj(params: np.ndarray) -> Tuple[float, np.ndarray]:
             gw = params[: d_ctx * n_workers].reshape(d_ctx, n_workers)
-            gb = params[d_ctx * n_workers:d_ctx * n_workers + n_workers]
+            gb_end = d_ctx * n_workers + n_workers
+            gb = params[d_ctx * n_workers:gb_end]
+            gamma = np.clip(params[gb_end:gb_end + n_workers], -3.0, 3.0)
             wd_s = params[-1]
 
-            gate_logits = ctx_norm @ gw + gb
-            alphas = softmax(gate_logits)  # (N, W)
+            scales = np.exp(gamma)
+            scaled_exp = log_exp * scales[None, :, None]
+            alphas = softmax(ctx_norm @ gw + gb)  # (N, W)
             blended_logits = (
-                np.einsum("nw,nwc->nc", alphas, log_exp) + wd_s * wd_adj
+                np.einsum("nw,nwc->nc", alphas, scaled_exp) + wd_s * wd_adj
             )
             lsm = log_softmax(blended_logits)
             probs = np.exp(lsm)
 
             ce = -np.sum(w_weights[:, None] * y_onehot * lsm)
-            reg = (
-                0.5
-                * self.l2_reg
-                * (float(np.sum(gw * gw)) + wd_s * wd_s)
-                / max(n_rows, 1)
+            reg = 0.5 * reg_scale * (
+                float(np.sum(gw * gw))
+                + float(np.sum(gamma * gamma))
+                + wd_s * wd_s
             )
             diff_logits = w_weights[:, None] * (probs - y_onehot)
-            grad_alpha = np.einsum("nc,nwc->nw", diff_logits, log_exp)
+            grad_alpha = np.einsum("nc,nwc->nw", diff_logits, scaled_exp)
             dot = np.sum(grad_alpha * alphas, axis=1, keepdims=True)
             grad_gate = alphas * (grad_alpha - dot)
 
-            grad_gw = ctx_norm.T @ grad_gate + (
-                self.l2_reg / max(n_rows, 1)
-            ) * gw
+            grad_gw = ctx_norm.T @ grad_gate + reg_scale * gw
             grad_gb = np.sum(grad_gate, axis=0)
-            grad_wd = np.sum(diff_logits * wd_adj) + (
-                self.l2_reg / max(n_rows, 1)
-            ) * wd_s
+            grad_gamma = (
+                np.einsum("nc,nw,nwc->w", diff_logits, alphas, scaled_exp)
+                + reg_scale * gamma
+            )
+            grad_wd = np.sum(diff_logits * wd_adj) + reg_scale * wd_s
             grads = np.concatenate(
-                [grad_gw.ravel(), grad_gb, np.array([grad_wd])]
+                [grad_gw.ravel(), grad_gb, grad_gamma, np.array([grad_wd])]
             )
             return float(ce + reg), grads
 
-        init = np.zeros(d_ctx * n_workers + n_workers + 1, dtype=np.float64)
+        init = np.zeros(
+            d_ctx * n_workers + 2 * n_workers + 1, dtype=np.float64
+        )
         init[-1] = 1.0
         res = minimize(
             obj,
             init,
             jac=True,
             method="L-BFGS-B",
-            options={"maxiter": 200},
+            options={"maxiter": 250},
         )
+        gb_end = d_ctx * n_workers + n_workers
         self._gate_w = res.x[: d_ctx * n_workers].reshape(d_ctx, n_workers)
-        self._gate_b = res.x[d_ctx * n_workers:d_ctx * n_workers + n_workers]
+        self._gate_b = res.x[d_ctx * n_workers:gb_end]
+        self._worker_scales = np.exp(
+            np.clip(res.x[gb_end:gb_end + n_workers], -3.0, 3.0)
+        )
         self._wd_scale = float(res.x[-1])
 
+        self._residual = MultinomialLogisticClassifier(
+            num_classes=self.num_classes, l2_reg=max(self.l2_reg * 4.0, 4.0)
+        )
         self._residual.fit(mat.features, y, sample_weight=w_weights)
         return self
 
@@ -138,19 +150,23 @@ class ContextRoutedMetaLearner:
         if (
             self._gate_w is None
             or self._gate_b is None
+            or self._worker_scales is None
             or self._ctx_mean is None
             or self._ctx_scale is None
         ):
             raise RuntimeError("ContextRoutedMetaLearner must be fitted.")
         ctx_norm = (mat.context_features - self._ctx_mean) / self._ctx_scale
         alphas = softmax(ctx_norm @ self._gate_w + self._gate_b)
-        log_exp = self._compute_log_expert(mat)
+        scaled_exp = (
+            self._compute_log_expert(mat) * self._worker_scales[None, :, None]
+        )
         routed_logits = (
-            np.einsum("nw,nwc->nc", alphas, log_exp)
+            np.einsum("nw,nwc->nc", alphas, scaled_exp)
             + self._wd_scale * mat.worker_d_adjustments
         )
-        res_logits = self._residual.predict_logits(mat.features)
-        return softmax(0.75 * routed_logits + 0.25 * res_logits)
+        res_lsm = log_softmax(self._residual.predict_logits(mat.features))
+        routed_lsm = log_softmax(routed_logits)
+        return softmax(0.80 * routed_lsm + 0.20 * res_lsm)
 
 
 class XGBoostMetaLearner:

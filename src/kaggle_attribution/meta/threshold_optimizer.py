@@ -12,17 +12,24 @@ from kaggle_attribution.contracts import softmax
 class BalancedAccuracyOptimizer:
     """Optimizes binary threshold or multi-class log-prior offsets for bAcc."""
 
-    def __init__(self, num_classes: int, n_sweeps: int = 4) -> None:
+    def __init__(
+        self,
+        num_classes: int,
+        n_sweeps: int = 4,
+        max_offset: float = 2.0,
+    ) -> None:
         """Initialize threshold optimizer.
 
         Args:
             num_classes: Number of target classes (>= 2).
             n_sweeps: Coordinate ascent passes for multi-class optimization.
+            max_offset: Bound on absolute log-prior offset magnitude.
         """
         if num_classes < 2:
             raise ValueError("num_classes must be >= 2.")
         self.num_classes = num_classes
         self.n_sweeps = n_sweeps
+        self.max_offset = max_offset
 
     @staticmethod
     def apply_offsets(
@@ -64,7 +71,9 @@ class BalancedAccuracyOptimizer:
             np.float64
         )
         priors = np.maximum(counts / max(float(len(labels)), 1.0), 1e-4)
-        inv_prior_init = -np.log(priors)
+        inv_prior_init = np.clip(
+            -np.log(priors), -self.max_offset, self.max_offset
+        )
         inv_prior_init -= np.mean(inv_prior_init)
 
         starts = [
@@ -72,30 +81,32 @@ class BalancedAccuracyOptimizer:
             inv_prior_init,
         ]
         best_offsets = starts[0]
-        best_score = -1.0
+        best_obj = -1.0
 
         for start in starts:
             offsets = start.copy()
-            score = balanced_accuracy_score(
-                labels, np.argmax(log_p + offsets[None, :], axis=1),
+            base_score = balanced_accuracy_score(
+                labels,
+                np.argmax(log_p + offsets[None, :], axis=1),
                 self.num_classes,
             )
-            offsets, score = self._coordinate_ascent(
-                log_p, labels, offsets, score
+            obj_val = base_score - 1e-4 * float(np.mean(offsets ** 2))
+            offsets, obj_val = self._coordinate_ascent(
+                log_p, labels, offsets, obj_val
             )
-            if score > best_score:
-                best_score = score
+            if obj_val > best_obj:
+                best_obj = obj_val
                 best_offsets = offsets
 
         best_offsets -= np.mean(best_offsets)
-        return best_offsets
+        return np.clip(best_offsets, -self.max_offset, self.max_offset)
 
     def _coordinate_ascent(
         self,
         log_p: np.ndarray,
         labels: np.ndarray,
         offsets: np.ndarray,
-        best_score: float,
+        best_obj: float,
     ) -> Tuple[np.ndarray, float]:
         for _ in range(self.n_sweeps):
             improved = False
@@ -104,13 +115,16 @@ class BalancedAccuracyOptimizer:
                 other_max = np.max(
                     log_p[:, other_mask] + offsets[None, other_mask], axis=1
                 )
-                # Critical offsets where sample switches into/out of cls_idx
-                thresholds = other_max - log_p[:, cls_idx]
-                q_grid = np.linspace(0.02, 0.98, 25)
+                thresholds = np.clip(
+                    other_max - log_p[:, cls_idx],
+                    -self.max_offset,
+                    self.max_offset,
+                )
+                q_grid = np.linspace(0.05, 0.95, 19)
                 cands = np.unique(
                     np.concatenate(
                         [
-                            np.array([offsets[cls_idx]]),
+                            np.array([0.0, offsets[cls_idx]]),
                             np.quantile(thresholds, q_grid),
                         ]
                     )
@@ -122,13 +136,14 @@ class BalancedAccuracyOptimizer:
                     score = balanced_accuracy_score(
                         labels, preds, self.num_classes
                     )
-                    if score > best_score + 1e-9:
-                        best_score = score
+                    obj_val = score - 1e-4 * float(np.mean(trial ** 2))
+                    if obj_val > best_obj + 1e-9:
+                        best_obj = obj_val
                         offsets = trial
                         improved = True
             if not improved:
                 break
-        return offsets, best_score
+        return offsets, best_obj
 
     def fit(
         self, probabilities: np.ndarray, labels: np.ndarray
