@@ -19,9 +19,9 @@
     - [x] Write failing unit tests (`tests/test_worker_b.py`) for surprisal/burstiness/rank feature computation, Markov n-gram backend, mocked OpenAI-compatible HTTP logprobs backend, optional HF CausalLM backend contract, and calibrated fold prediction
     - [x] Implement `src/kaggle_attribution/workers/worker_b.py`
 
-- [ ] Task: Worker C — Contrastive Discourse & Tone Transformer
-    - [ ] Write failing unit tests (`tests/test_worker_c.py`) for discourse/accommodating-tone feature extraction, contrastive prototype + logistic CPU backend, and Kaggle `DeBERTaLoraBackend` trainer/predictor contract
-    - [ ] Implement `src/kaggle_attribution/workers/worker_c.py`
+- [x] Task: Worker C — Contrastive Discourse & Tone Transformer (bf7ca65)
+    - [x] Write failing unit tests (`tests/test_worker_c.py`) for discourse/accommodating-tone feature extraction, contrastive prototype + logistic CPU backend, and Kaggle `DeBERTaLoraBackend` trainer/predictor contract
+    - [x] Implement `src/kaggle_attribution/workers/worker_c.py`
 
 - [ ] Task: Worker D — Selective Intra-Lab Sibling Pairwise Tie-Breaker
     - [ ] Write failing unit tests (`tests/test_worker_d.py`) confirming fold-isolated sibling pair training, selective gating ONLY on uncertain top-2 sibling predictions, and pairwise output formatting
