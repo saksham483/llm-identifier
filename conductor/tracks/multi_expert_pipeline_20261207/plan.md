@@ -23,9 +23,9 @@
     - [x] Write failing unit tests (`tests/test_worker_c.py`) for discourse/accommodating-tone feature extraction, contrastive prototype + logistic CPU backend, and Kaggle `DeBERTaLoraBackend` trainer/predictor contract
     - [x] Implement `src/kaggle_attribution/workers/worker_c.py`
 
-- [ ] Task: Worker D — Selective Intra-Lab Sibling Pairwise Tie-Breaker
-    - [ ] Write failing unit tests (`tests/test_worker_d.py`) confirming fold-isolated sibling pair training, selective gating ONLY on uncertain top-2 sibling predictions, and pairwise output formatting
-    - [ ] Implement `src/kaggle_attribution/workers/worker_d.py`
+- [x] Task: Worker D — Selective Intra-Lab Sibling Pairwise Tie-Breaker (6152b93)
+    - [x] Write failing unit tests (`tests/test_worker_d.py`) confirming fold-isolated sibling pair training, selective gating ONLY on uncertain top-2 sibling predictions, and pairwise output formatting
+    - [x] Implement `src/kaggle_attribution/workers/worker_d.py`
 
 - [ ] Task: Parallel Level-1 Orchestrator & Level-2 Metadata/Context-Aware Meta-Learner
     - [ ] Write failing unit tests (`tests/test_orchestrator_and_meta.py`) for concurrent Level-1 execution, GPU semaphore serialization, metadata injection (word count, punctuation density, JS divergence, entropy), gated/XGBoost Level-2 OOF stacking, and balanced-accuracy threshold optimization
