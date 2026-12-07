@@ -1,0 +1,1 @@
+Task: Worker B — Multi-Proxy Token Log-Likelihood / Surprisal Scorer. Implemented summarize_token_logprobs, NGramLanguageModelBackend (with inner cross-fitting), OpenAICompatibleLogprobsBackend, HuggingFaceCausalLMBackend, and LikelihoodProxyWorker (96% total coverage, flake8 clean).
