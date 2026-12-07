@@ -11,9 +11,9 @@
     - [x] Write failing unit tests (`tests/test_oof_and_budget.py`) for deterministic stratified/grouped fold splits, OOF alignment verification, leakage rejection, disk feature caching, and 9-hour runtime budget tracking
     - [x] Implement `src/kaggle_attribution/oof.py` and `src/kaggle_attribution/budget.py` to pass tests and lint checks
 
-- [ ] Task: Worker A — Delexicalized Structural & Formatting Parser
-    - [ ] Write failing unit tests (`tests/test_worker_a.py`) verifying vocabulary stripping, POS/shape skeletonization, char n-grams, markdown/code quirk extraction, and fold-safe classifier training/prediction
-    - [ ] Implement `src/kaggle_attribution/workers/base.py` and `src/kaggle_attribution/workers/worker_a.py`
+- [x] Task: Worker A — Delexicalized Structural & Formatting Parser (73f6980)
+    - [x] Write failing unit tests (`tests/test_worker_a.py`) verifying vocabulary stripping, POS/shape skeletonization, char n-grams, markdown/code quirk extraction, and fold-safe classifier training/prediction
+    - [x] Implement `src/kaggle_attribution/workers/base.py` and `src/kaggle_attribution/workers/worker_a.py`
 
 - [ ] Task: Worker B — Multi-Proxy Token Log-Likelihood / Surprisal Scorer
     - [ ] Write failing unit tests (`tests/test_worker_b.py`) for surprisal/burstiness/rank feature computation, Markov n-gram backend, mocked OpenAI-compatible HTTP logprobs backend, optional HF CausalLM backend contract, and calibrated fold prediction
