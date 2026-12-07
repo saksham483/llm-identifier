@@ -31,8 +31,8 @@
     - [x] Write failing unit tests (`tests/test_orchestrator_and_meta.py`) for concurrent Level-1 execution, GPU semaphore serialization, metadata injection (word count, punctuation density, JS divergence, entropy), gated/XGBoost Level-2 OOF stacking, and balanced-accuracy threshold optimization
     - [x] Implement `src/kaggle_attribution/orchestrator.py`, `src/kaggle_attribution/meta/features.py`, `src/kaggle_attribution/meta/synthesizer.py`, and `src/kaggle_attribution/meta/threshold_optimizer.py`
 
-- [ ] Task: End-to-End Pipeline, Synthetic Benchmark, CLI & Kaggle Runner
-    - [ ] Write failing integration tests (`tests/test_pipeline_e2e.py`) for synthetic multi-class/code/sibling dataset generation, full `fit_cv` -> `predict` -> `submission.csv` export, cache reuse, and CLI execution
-    - [ ] Implement `src/kaggle_attribution/pipeline.py`, `scripts/run_kaggle_pipeline.py`, and `notebooks/kaggle_submission_template.py`
+- [x] Task: End-to-End Pipeline, Synthetic Benchmark, CLI & Kaggle Runner (e21fde2)
+    - [x] Write failing integration tests (`tests/test_pipeline_e2e.py`) for synthetic multi-class/code/sibling dataset generation, full `fit_cv` -> `predict` -> `submission.csv` export, cache reuse, and CLI execution
+    - [x] Implement `src/kaggle_attribution/pipeline.py`, `scripts/run_kaggle_pipeline.py`, and `notebooks/kaggle_submission_template.py`
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md)
