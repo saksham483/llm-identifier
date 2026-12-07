@@ -7,9 +7,9 @@
     - [x] Write failing unit tests (`tests/test_config_and_contracts.py`) for config loading/validation, probability/entropy math, and `balanced_accuracy_score`
     - [x] Implement `src/kaggle_attribution/config.py` and `src/kaggle_attribution/contracts.py` to pass tests and lint checks
 
-- [ ] Task: Strict OOF Alignment Engine, Feature Cache & Runtime Budget Manager
-    - [ ] Write failing unit tests (`tests/test_oof_and_budget.py`) for deterministic stratified/grouped fold splits, OOF alignment verification, leakage rejection, disk feature caching, and 9-hour runtime budget tracking
-    - [ ] Implement `src/kaggle_attribution/oof.py` and `src/kaggle_attribution/budget.py` to pass tests and lint checks
+- [x] Task: Strict OOF Alignment Engine, Feature Cache & Runtime Budget Manager (2f984b1)
+    - [x] Write failing unit tests (`tests/test_oof_and_budget.py`) for deterministic stratified/grouped fold splits, OOF alignment verification, leakage rejection, disk feature caching, and 9-hour runtime budget tracking
+    - [x] Implement `src/kaggle_attribution/oof.py` and `src/kaggle_attribution/budget.py` to pass tests and lint checks
 
 - [ ] Task: Worker A — Delexicalized Structural & Formatting Parser
     - [ ] Write failing unit tests (`tests/test_worker_a.py`) verifying vocabulary stripping, POS/shape skeletonization, char n-grams, markdown/code quirk extraction, and fold-safe classifier training/prediction
