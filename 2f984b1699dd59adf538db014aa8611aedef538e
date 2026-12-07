@@ -1,0 +1,1 @@
+Task: Strict OOF Alignment Engine, Feature Cache & Runtime Budget Manager. Implemented StratifiedFoldAssigner (with group isolation), OOFAlignmentValidator, FeatureCache, and RuntimeBudgetManager (95% total coverage, flake8 clean).
