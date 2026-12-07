@@ -1,0 +1,8 @@
+{
+  "track_id": "multi_expert_pipeline_20261207",
+  "type": "mvp",
+  "status": "new",
+  "created_at": "2026-12-07T21:35:00+05:30",
+  "updated_at": "2026-12-07T21:35:00+05:30",
+  "description": "Two-Level Multi-Expert Text Attribution & Classification Pipeline (MVP)"
+}

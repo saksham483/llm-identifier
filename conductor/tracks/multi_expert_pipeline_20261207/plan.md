@@ -1,0 +1,38 @@
+# Implementation Plan: Two-Level Multi-Expert Text Attribution & Classification Pipeline
+
+## Phase 1: End-to-End Multi-Expert Pipeline (MVP)
+
+- [ ] Task: Project Scaffold, Config & Core Data Contracts
+    - [ ] Create package scaffold (`pyproject.toml`, `.flake8`, `requirements.txt`, `requirements-dev.txt`, `configs/default_pipeline.yaml`, `src/kaggle_attribution/__init__.py`)
+    - [ ] Write failing unit tests (`tests/test_config_and_contracts.py`) for config loading/validation, probability/entropy math, and `balanced_accuracy_score`
+    - [ ] Implement `src/kaggle_attribution/config.py` and `src/kaggle_attribution/contracts.py` to pass tests and lint checks
+
+- [ ] Task: Strict OOF Alignment Engine, Feature Cache & Runtime Budget Manager
+    - [ ] Write failing unit tests (`tests/test_oof_and_budget.py`) for deterministic stratified/grouped fold splits, OOF alignment verification, leakage rejection, disk feature caching, and 9-hour runtime budget tracking
+    - [ ] Implement `src/kaggle_attribution/oof.py` and `src/kaggle_attribution/budget.py` to pass tests and lint checks
+
+- [ ] Task: Worker A — Delexicalized Structural & Formatting Parser
+    - [ ] Write failing unit tests (`tests/test_worker_a.py`) verifying vocabulary stripping, POS/shape skeletonization, char n-grams, markdown/code quirk extraction, and fold-safe classifier training/prediction
+    - [ ] Implement `src/kaggle_attribution/workers/base.py` and `src/kaggle_attribution/workers/worker_a.py`
+
+- [ ] Task: Worker B — Multi-Proxy Token Log-Likelihood / Surprisal Scorer
+    - [ ] Write failing unit tests (`tests/test_worker_b.py`) for surprisal/burstiness/rank feature computation, Markov n-gram backend, mocked OpenAI-compatible HTTP logprobs backend, optional HF CausalLM backend contract, and calibrated fold prediction
+    - [ ] Implement `src/kaggle_attribution/workers/worker_b.py`
+
+- [ ] Task: Worker C — Contrastive Discourse & Tone Transformer
+    - [ ] Write failing unit tests (`tests/test_worker_c.py`) for discourse/accommodating-tone feature extraction, contrastive prototype + logistic CPU backend, and Kaggle `DeBERTaLoraBackend` trainer/predictor contract
+    - [ ] Implement `src/kaggle_attribution/workers/worker_c.py`
+
+- [ ] Task: Worker D — Selective Intra-Lab Sibling Pairwise Tie-Breaker
+    - [ ] Write failing unit tests (`tests/test_worker_d.py`) confirming fold-isolated sibling pair training, selective gating ONLY on uncertain top-2 sibling predictions, and pairwise output formatting
+    - [ ] Implement `src/kaggle_attribution/workers/worker_d.py`
+
+- [ ] Task: Parallel Level-1 Orchestrator & Level-2 Metadata/Context-Aware Meta-Learner
+    - [ ] Write failing unit tests (`tests/test_orchestrator_and_meta.py`) for concurrent Level-1 execution, GPU semaphore serialization, metadata injection (word count, punctuation density, JS divergence, entropy), gated/XGBoost Level-2 OOF stacking, and balanced-accuracy threshold optimization
+    - [ ] Implement `src/kaggle_attribution/orchestrator.py`, `src/kaggle_attribution/meta/features.py`, `src/kaggle_attribution/meta/synthesizer.py`, and `src/kaggle_attribution/meta/threshold_optimizer.py`
+
+- [ ] Task: End-to-End Pipeline, Synthetic Benchmark, CLI & Kaggle Runner
+    - [ ] Write failing integration tests (`tests/test_pipeline_e2e.py`) for synthetic multi-class/code/sibling dataset generation, full `fit_cv` -> `predict` -> `submission.csv` export, cache reuse, and CLI execution
+    - [ ] Implement `src/kaggle_attribution/pipeline.py`, `scripts/run_kaggle_pipeline.py`, and `notebooks/kaggle_submission_template.py`
+
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
