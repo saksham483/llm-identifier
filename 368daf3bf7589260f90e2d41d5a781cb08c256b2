@@ -1,0 +1,1 @@
+Task: Project Scaffold, Config & Core Data Contracts. Created package scaffold, YAML config schema/validator, data contracts, and math/metric primitives (97% test coverage, flake8 clean).
