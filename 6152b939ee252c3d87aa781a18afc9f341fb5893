@@ -1,0 +1,1 @@
+Task: Worker D — Selective Intra-Lab Sibling Pairwise Tie-Breaker. Implemented SiblingContrastExtractor, compute_sibling_activation_mask, and fold-isolated IntraLabSpecialistWorker (97% module coverage, flake8 clean).
