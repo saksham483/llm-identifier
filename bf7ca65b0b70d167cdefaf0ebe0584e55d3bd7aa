@@ -1,0 +1,1 @@
+Task: Worker C — Contrastive Discourse & Tone Transformer. Implemented DiscourseFeatureExtractor, ContrastiveToneHead, DeBERTaLoraBackend (with SupCon + CE loss), ToneTransformerWorker, and sparse-safe dense_dims standardization in MultinomialLogisticClassifier (93% total coverage, flake8 clean).
