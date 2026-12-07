@@ -231,7 +231,9 @@ class DelexicalizedParserWorker(BaseExpertWorker):
         x_tr = self.extractor.transform_batch([s.text for s in train_samples])
         x_va = self.extractor.transform_batch([s.text for s in val_samples])
         clf = MultinomialLogisticClassifier(
-            num_classes=self.num_classes, l2_reg=self.config.l2_reg
+            num_classes=self.num_classes,
+            l2_reg=self.config.l2_reg,
+            dense_dims=17,
         )
         clf.fit(x_tr, train_labels)
 

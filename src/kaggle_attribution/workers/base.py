@@ -23,12 +23,18 @@ class MultinomialLogisticClassifier:
         l2_reg: L2 regularization strength.
     """
 
-    def __init__(self, num_classes: int, l2_reg: float = 1.0) -> None:
+    def __init__(
+        self,
+        num_classes: int,
+        l2_reg: float = 1.0,
+        dense_dims: Optional[int] = None,
+    ) -> None:
         """Initialize classifier hyperparameters."""
         if num_classes < 2:
             raise ValueError("num_classes must be >= 2.")
         self.num_classes = num_classes
         self.l2_reg = l2_reg
+        self.dense_dims = dense_dims
         self._mean: Optional[np.ndarray] = None
         self._scale: Optional[np.ndarray] = None
         self._weights: Optional[np.ndarray] = None
@@ -54,9 +60,17 @@ class MultinomialLogisticClassifier:
         y = np.asarray(labels, dtype=np.int64)
         n_samples, n_features = x.shape
 
-        self._mean = np.mean(x, axis=0)
-        std = np.std(x, axis=0)
-        self._scale = np.where(std > 1e-8, std, 1.0)
+        mean = np.zeros(n_features, dtype=np.float64)
+        scale = np.ones(n_features, dtype=np.float64)
+        d_lim = n_features if self.dense_dims is None else min(
+            self.dense_dims, n_features
+        )
+        if d_lim > 0:
+            mean[:d_lim] = np.mean(x[:, :d_lim], axis=0)
+            std = np.std(x[:, :d_lim], axis=0)
+            scale[:d_lim] = np.where(std > 1e-8, std, 1.0)
+        self._mean = mean
+        self._scale = scale
         x_norm = (x - self._mean) / self._scale
 
         weights_vec = (
